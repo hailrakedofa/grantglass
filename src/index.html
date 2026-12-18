@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Compare ERC-20 allowance snapshots offline. See exactly which token permissions changed, cleared, or were not observed, then export a local review report.">
+<title>Grantglass — ERC-20 allowance snapshot diff</title>
+<style>/*@@CSS@@*/</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to comparison</a>
+<div class="wrap">
+<header class="top">
+<a class="brand" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11"/><path d="M11 12h18v5H11zm0 11h18v5H11z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 17v6m10-6v6" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="2.4" fill="currentColor"/></svg><span>Grantglass<small>ALLOWANCE REVIEW</small></span></a>
+<div class="head-right"><span class="local"><i></i> OFFLINE</span><button type="button" id="help" class="button help">How to use <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></button></div>
+</header>
+<main id="work">
+<section class="intro" aria-labelledby="intro-title">
+<div><div class="eyebrow"><span aria-hidden="true">◈</span> ERC-20 SNAPSHOT COMPARISON</div>
+<h1 id="intro-title">See what changed.<br><em>Know what didn’t.</em></h1>
+<p>Compare token allowances across two snapshots. An explicit zero and a missing observation are never treated as the same thing.</p></div>
+<div class="intro-counts" aria-label="Comparison summary">
+<div class="eyebrow">OBSERVATION BREAKDOWN</div>
+<dl><div><dt>Changed</dt><dd id="count-changed">5</dd></div><div><dt>One side</dt><dd id="count-single">2</dd></div><div><dt>Unchanged</dt><dd id="count-same">1</dd></div></dl>
+</div>
+</section>
+<section class="captures" aria-label="Snapshots">
+<article class="capture"><div class="ordinal">01</div><div class="capture-body"><p class="cap-tag">BEFORE</p><h2 id="before-label">Before snapshot</h2><p id="before-meta" class="cap-meta"></p></div><button type="button" class="button file-btn" id="edit-before" aria-label="Edit before snapshot"><span class="edit-label">Edit</span> <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></button></article>
+<button class="button swap" id="swap" type="button" aria-label="Swap before and after" title="Swap before and after"><span aria-hidden="true">⇄</span></button>
+<article class="capture"><div class="ordinal">02</div><div class="capture-body"><p class="cap-tag">AFTER</p><h2 id="after-label">After snapshot</h2><p id="after-meta" class="cap-meta"></p></div><button type="button" class="button file-btn" id="edit-after" aria-label="Edit after snapshot"><span class="edit-label">Edit</span> <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></button></article>
+</section>
+<div class="capture-tools"><span id="source-mode"></span><button type="button" class="quiet" id="sample">Load sample</button><button type="button" class="quiet" id="reset">Clear both</button></div>
+<p class="alert" id="warning" role="status" hidden></p>
+<section class="workspace" aria-label="Allowance diff">
+<aside class="rows">
+<div class="row-heading"><div><div class="eyebrow">REVIEW QUEUE</div><h2>Permissions <span class="total" id="total">0</span></h2></div></div>
+<div class="rows-tools">
+<label for="search" class="sr">Filter by chain, symbol or address</label>
+<div class="search"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="4.8"/><path d="m12 12 4 4"/></svg><input id="search" type="search" spellcheck="false" placeholder="Chain, symbol or address"></div>
+<div class="filters" role="group" aria-label="Filter changes"><button type="button" aria-pressed="true" data-filter="all">All</button><button type="button" aria-pressed="false" data-filter="changes">Changed</button><button type="button" aria-pressed="false" data-filter="single">One side</button><button type="button" aria-pressed="false" data-filter="same">Unchanged</button></div>
+</div>
+<p class="sr" id="row-status" role="status"></p>
+<div id="result-list" class="result-list" aria-label="Permission rows"></div>
+<div class="list-foot"><button id="more" class="button" type="button" hidden>Show more</button><span id="list-foot"></span></div>
+</aside>
+<article id="inspect" class="inspector" aria-label="Selected permission"></article>
+</section>
+<section class="bottom" aria-label="Export and scope">
+<div><strong>Take the comparison with you.</strong><p>Export every row with its exact raw amount, addresses and observations. Review it before sharing.</p></div>
+<button id="export" type="button" class="button export"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M4 12v5h12v-5"/></svg> Export review <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></button>
+</section>
+<footer><span>GRANTGLASS / 01</span><span>Manual snapshots only. No wallet, connections or transactions.</span></footer>
+</main>
+</div>
+<dialog id="editor" aria-labelledby="editor-title">
+<div class="modal-head"><div><p class="eyebrow">LOCAL SNAPSHOT</p><h2 id="editor-title">Edit snapshot</h2></div><button id="editor-x" aria-label="Close snapshot editor" type="button" class="button">×</button></div>
+<p>Paste snapshot JSON or choose a local file. Values are observations at the blocks you specify.</p>
+<div class="editor-actions"><label class="button file-label">Open JSON <input class="sr" id="file" type="file" accept=".json,application/json"></label><button id="template" type="button" class="button">Use template</button></div>
+<label for="source" class="source-name">Snapshot JSON</label>
+<textarea id="source" rows="10" spellcheck="false" autocomplete="off"></textarea><p id="edit-error" class="edit-error" role="alert" hidden></p>
+<div class="modal-foot"><button id="editor-remove" class="quiet" type="button">Remove snapshot</button><div><button id="editor-cancel" class="button" type="button">Cancel</button> <button id="editor-save" class="button primary" type="button">Use snapshot</button></div></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+<div class="modal-head"><div><p class="eyebrow">QUICK GUIDE</p><h2 id="guide-title">Compare a permission</h2></div><button id="guide-x" type="button" aria-label="Close help" class="button">×</button></div>
+<ol><li>Start with the fictional sample or edit both captures with your own JSON. The editor has a reusable template.</li><li>Select a row to compare the same chain, token, owner and spender. Search addresses or filter to one-sided observations.</li><li>Check the raw values or export the full JSON review. An unobserved row is not proof of a zero.</li></ol>
+<p>Snapshot values come from your input, not from the chain. A maximum uint256 value is commonly treated as unlimited, but Grantglass does not confirm contract behavior or infer what caused a change.</p>
+</dialog>
+<script>/*@@JS@@*/</script>
+</body></html>
