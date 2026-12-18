@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Compare ERC-20 allowance snapshots offline. See exactly which token permissions changed, cleared, or were not observed, then export a local review report.">
+<title>Grantglass — ERC-20 allowance snapshot diff</title>
+<style>:root{color-scheme:light;--bg:#eff0f5;--paper:#fcfcfe;--ink:#101524;--muted:#505a6d;--border:#d2d6e2;--violet:#4932b6;--dark:#151630;--midnight:#242242;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;--sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*,*::before,*::after{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse 65rem 34rem at 15% -18%,#e2ddff,transparent),var(--bg);font-family:var(--sans);color:var(--ink);font-size:15px;line-height:1.5}button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.53}button,input,textarea,summary,a{-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible,label:focus-within.file-label{outline:3px solid #7357e8;outline-offset:3px}a{color:inherit}button svg{flex:none}button[hidden],p[hidden]{display:none}.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.skip:focus{position:absolute;top:.75rem;left:.75rem;z-index:10;background:white;padding:10px;border-radius:8px}.wrap{max-width:1264px;margin:auto;padding:0 32px}.top{height:86px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}.brand{text-decoration:none;display:inline-flex;gap:12px;align-items:center;font-weight:780;line-height:1.22;font-size:19px;letter-spacing:-.5px}.brand small{display:block;margin-top:3px;font:700 9px/1 var(--mono);letter-spacing:1.2px;color:var(--muted)}.brand svg{color:#d0c4ff;fill:#272040;width:40px;height:40px;flex:none}.head-right{display:flex;align-items:center;gap:16px}.local{display:inline-flex;align-items:center;gap:6px;color:#245640;font:700 11px/1 var(--mono);letter-spacing:.6px}.local i{width:7px;height:7px;border-radius:50%;background:#268d65}.button{border:1px solid var(--border);color:var(--ink);background:var(--paper);padding:9px 13px;border-radius:8px;display:inline-flex;align-items:center;gap:7px;justify-content:center;min-height:39px;font-weight:675;white-space:nowrap;font-size:13px}.button:hover:enabled,.file-label:hover{border-color:#8275b8;background:#f3efff}.button span{color:var(--violet)}.eyebrow{font:700 11px/1.5 var(--mono);letter-spacing:1.45px;color:#544095}.eyebrow span{color:#7052c9}.intro{padding:34px 0 28px}.intro h1{font-size:clamp(44px,6.2vw,78px);line-height:.98;letter-spacing:-.074em;margin:10px 0 14px;font-weight:780}.intro h1 em{font-style:normal;color:#5841a8}.intro p{max-width:510px;line-height:1.55;color:var(--muted);margin:0}.captures{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:11px;align-items:center}.capture{min-width:0;border:1px solid var(--border);border-radius:13px;display:flex;align-items:center;gap:13px;padding:13px 15px;background:var(--paper);box-shadow:0 2px 3px #1b0a4710}.ordinal{font:650 13px/1 var(--mono);color:#59419b;background:#eee8ff;border-radius:8px;padding:12px 10px}.capture-body{min-width:0;flex:1}.cap-tag,.cap-meta{margin:0;color:var(--muted)}.cap-tag{font:700 10px/1.25 var(--mono);letter-spacing:1.3px}.capture h2{font-size:17px;line-height:1.25;margin:4px 0 1px;overflow-wrap:anywhere}.cap-meta{font-size:12px}.swap{padding:0;width:44px;height:44px;border-radius:100%;font-size:20px}.capture-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:5px 0 14px}.capture-tools span{margin-right:auto}.quiet{background:transparent;border:0;color:var(--violet);font-weight:680;font-size:13px;padding:6px 5px;min-height:33px;border-radius:4px}.quiet:hover{background:#e9e2ff}.alert{margin:0 0 14px;padding:10px 14px;border-radius:8px;background:#fff5d8;border:1px solid #d9b259;color:#562f05;font-size:13px}.workspace{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:15px;min-height:470px}.rows{background:#fff;border:1px solid var(--border);border-radius:15px;overflow:hidden;min-width:0;display:flex;flex-direction:column}.row-heading{padding:19px 17px 9px}.row-heading h2{margin:2px 0 0;font-size:24px;letter-spacing:-.6px}.total{font:700 12px/1 var(--mono);padding:4px 7px;border-radius:6px;background:#efebfa;color:#57418f;vertical-align:3px;margin-left:4px}.rows-tools{padding:0 14px 10px}.search{display:flex;align-items:center;background:#f1f2f7;border-radius:8px;border:1px solid #d8dbe6;color:#62657b;padding:0 8px}.search svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}.search input{width:100%;min-width:0;background:transparent;border:0;color:var(--ink);padding:8px 6px;font-size:13px;border-radius:7px}.search input::placeholder{color:#576274}.filters{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}.filters button{padding:6px 7px;min-height:32px;font-size:11px;font-weight:690;background:transparent;color:#545b6c;border:1px solid transparent;border-radius:6px;white-space:nowrap}.filters button[aria-pressed="true"]{color:#4b2ba8;background:#f0eaff;border-color:#dfd5fc}.filters button:hover{border-color:#ddd1ff}.result-list{display:flex;flex-direction:column;gap:5px;max-height:365px;overflow:auto;padding:6px 12px 10px;scrollbar-width:thin;overscroll-behavior:contain}.result{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;text-align:left;padding:8px 8px;border:1px solid #dddfea;border-radius:8px;background:#fff;color:var(--ink);min-height:53px;flex:none}.result:hover{background:#f5f2ff}.result[aria-pressed="true"]{background:#eee8ff;border-color:#a68de4;box-shadow:inset 3px 0 #7653d4}.result strong{display:block;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.result small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.badge{flex:none;background:#f1f2f6;border-radius:6px;padding:4px 6px;color:#494f61;font:700 10px/1.2 var(--mono);white-space:nowrap}.badge.to-max,.badge.raised,.badge.granted{color:#59339f;background:#e8ddff}.badge.cleared,.badge.lowered,.badge.from-max{color:#196047;background:#dcf4e8}.badge.only-before,.badge.only-after{color:#6c4214;background:#fff0d9}.list-foot{padding:2px 14px 12px;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:7px;margin-top:auto}.list-foot:empty{display:none}.empty-row{font-size:13px;color:var(--muted);padding:12px 5px}
+.inspector{min-width:0;color:#f5f3ff;background:radial-gradient(ellipse 75% 85% at 92% 4%,#413064,transparent),var(--dark);border:1px solid #252349;border-radius:16px;padding:21px 23px;box-shadow:0 14px 30px #2315481d}.inspector .eyebrow{color:#c8b9f6}.inspect-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.inspect-top h2{font-size:clamp(24px,4vw,37px);line-height:1.08;margin:7px 0 5px;letter-spacing:-.039em;overflow-wrap:anywhere}.inspect-top p{margin:0 0 11px;color:#c9c2de;font-size:12px;overflow-wrap:anywhere}.inspect-top .badge{padding:6px 8px;margin-top:6px}.plot{position:relative;border:1px solid #534876;border-radius:12px;padding:12px;min-height:202px;background:repeating-linear-gradient(0deg,transparent 0 20px,#b4a4eb10 20px 21px),repeating-linear-gradient(90deg,transparent 0 20px,#b4a4eb10 20px 21px),#171830;overflow:hidden}.plot svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.plot-axis,.plot-node{fill:none;stroke:#a898e9;stroke-width:1.25;vector-effect:non-scaling-stroke}.plot-node{fill:#3b2a67}.plot-axis.dim{stroke:#817391;stroke-dasharray:6 7}.plot-node.max{fill:#ba9fff;stroke:#e0cfff;stroke-width:2}.plot-node.zero{fill:#163a39;stroke:#7ecdb2}.plot-node.missing{fill:#171830;stroke:#b2a8bc;stroke-dasharray:2 4}.diagram-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;position:absolute;z-index:1;inset:10px;align-items:start;pointer-events:none}.diagram-col>div:last-child{text-align:right}.plot-side{color:#ccbee9;font:700 11px/1.5 var(--mono);letter-spacing:1.3px}.plot-side span{display:block;font-size:10px;font-weight:500;letter-spacing:0;color:#c4b8d9;overflow-wrap:anywhere}.plot-values{align-items:end}.plot-values strong{display:block;font:700 clamp(12px,2.2vw,21px)/1.15 var(--mono);color:#f8f4ff;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.plot-values .missing{color:#c9bfd9}.plot-values .zero{color:#98e0c6}.plot-values .max{color:#e1cdff}.readout{color:#d5cde9;font-size:13px;margin:11px 0 9px;min-height:20px}.address-book{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 8px}.address-book div{padding:6px 7px;border:1px solid #4e486c;border-radius:6px;min-width:0}.address-book dt{color:#c6bce3;font-size:10px;margin-bottom:2px}.address-book dd{margin:0;font:500 10px/1.35 var(--mono);color:#fff;overflow-wrap:anywhere;user-select:all}.detail-raw{border-top:1px solid #4e486c;color:#dbcef2}.detail-raw summary{cursor:pointer;color:#e4d6ff;padding:7px 0 3px;font-size:12px;font-weight:680}.detail-raw p{font:500 11px/1.5 var(--mono);margin:5px 0;overflow-wrap:anywhere}.inspector-empty{display:grid;align-content:center;min-height:405px;max-width:420px;margin:auto}.inspector-empty h2{margin:6px 0 2px;font-size:38px;line-height:1.05}.inspector-empty p{color:#d5cde9;margin-bottom:0}.bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--paper);margin:15px 0 18px;padding:15px 18px;border:1px solid var(--border);border-radius:11px}.bottom p{margin:2px 0 0;font-size:12px;color:var(--muted)}.export,.primary{background:#382565;border-color:#382565;color:white}.export span{color:#e2d5ff}.export:hover:enabled,.primary:hover:enabled{background:#513781;color:white}.export svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.55;fill:none}footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);padding:0 0 21px;font:600 10px/1.55 var(--mono);letter-spacing:.25px}dialog{width:min(650px,calc(100% - 22px));max-height:calc(100% - 22px);padding:21px;border:1px solid var(--border);border-radius:15px;background:var(--paper);color:var(--ink);box-shadow:0 20px 100px #20193650}dialog::backdrop{background:#18102e9f}dialog p{color:var(--muted);margin:8px 0 12px}dialog .eyebrow{margin:0}.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.modal-head h2{font-size:29px;margin:0;line-height:1.14;letter-spacing:-.045em}.editor-actions,.modal-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.file-label{cursor:pointer;position:relative}.source-name{display:block;margin:13px 0 5px;font-weight:680;font-size:13px}textarea{width:100%;max-width:100%;min-height:130px;background:#f0eef9;color:var(--ink);border:1px solid #a49bbd;font:500 13px/1.5 var(--mono);padding:10px;border-radius:7px}.modal-foot{justify-content:space-between;margin-top:10px}.modal-foot>div{display:flex;gap:6px;flex-wrap:wrap}.edit-error{color:#782435;background:#ffe9ed;border-radius:6px;padding:7px}.modal-head .button{font-size:19px;height:37px;padding:0 13px}
+@media(max-width:760px){.wrap{padding:0 16px}.top{height:66px}.intro{padding:25px 0 23px}.workspace{grid-template-columns:1fr}.result-list{max-height:233px}.inspector{padding:17px 15px}.captures{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:7px}.swap{width:36px;height:36px;min-height:36px}.capture{gap:8px;padding:9px 8px}.ordinal{display:none}.capture h2{font-size:14px}.file-btn{padding:7px}.file-btn .arrow{display:none}}@media(max-width:435px){.wrap{padding:0 10px}.head-right{gap:6px}.help{min-height:35px;padding:5px 7px;font-size:11px}.help .arrow{display:none}.local{font-size:9px}.brand{gap:6px;font-size:17px}.brand svg{width:32px;height:32px}.brand small{font-size:8px;letter-spacing:.8px}.intro h1{font-size:clamp(37px,11.8vw,49px)}.capture{flex-wrap:wrap;align-content:space-between;gap:6px}.capture-body{flex:0 0 100%}.capture h2{font-size:13px}.cap-meta{font-size:11px}.cap-tag{font-size:9px}.file-btn{width:100%;min-height:32px;padding:3px 6px;justify-content:start}.address-book{grid-template-columns:1fr}.address-book div{padding:4px 6px}.address-book dt{display:inline;margin-right:4px}.address-book dd{display:inline}.bottom{align-items:start;flex-direction:column;padding:12px}.plot{min-height:186px}.plot-values strong{font-size:13px}.inspector-empty{min-height:220px}.capture-tools{gap:5px}.capture-tools .quiet{font-size:11px}.capture-tools span{font-size:11px}}
+@media(prefers-reduced-motion:no-preference){.result,.button{transition:background .15s ease,border-color .15s ease}.plot-node.max{animation:pulse 2.1s ease-out 2}@keyframes pulse{0%,100%{stroke-width:2}50%{stroke-width:5}}}
+
+.button .edit-label{color:inherit}.button .arrow{width:12px;height:12px;stroke:currentColor;stroke-width:1.5;fill:none}.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,270px);gap:17px;align-items:end}.intro-counts{border:1px solid var(--border);border-radius:12px;background:#fcfcfeb9;padding:13px 13px 10px}.intro-counts dl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0 0}.intro-counts dl div{min-width:0;display:flex;flex-direction:column-reverse;border-top:2px solid #b288e7;padding:3px 0 0}.intro-counts dl div:nth-child(2){border-color:#d4ad75}.intro-counts dl div:nth-child(3){border-color:#9f9ead}.intro-counts dd{margin:0;font:700 27px/1.25 var(--mono);color:#382565}.intro-counts dt{font-size:11px;color:var(--muted)}@media(max-width:760px){.intro{grid-template-columns:1fr;gap:13px}.intro-counts{padding:8px 11px}.intro-counts dl{margin-top:5px}.intro-counts dd{font-size:21px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#work">Skip to comparison</a>
+<div class="wrap">
+<header class="top">
+<a class="brand" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11"/><path d="M11 12h18v5H11zm0 11h18v5H11z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 17v6m10-6v6" stroke="currentColor" stroke-width="1.6"/><circle cx="20" cy="20" r="2.4" fill="currentColor"/></svg><span>Grantglass<small>ALLOWANCE REVIEW</small></span></a>
+<div class="head-right"><span class="local"><i></i> OFFLINE</span><button type="button" id="help" class="button help">How to use <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></button></div>
+</header>
+<main id="work">
+<section class="intro" aria-labelledby="intro-title">
+<div><div class="eyebrow"><span aria-hidden="true">◈</span> ERC-20 SNAPSHOT COMPARISON</div>
+<h1 id="intro-title">See what changed.<br><em>Know what didn’t.</em></h1>
+<p>Compare token allowances across two snapshots. An explicit zero and a missing observation are never treated as the same thing.</p></div>
+<div class="intro-counts" aria-label="Comparison summary">
+<div class="eyebrow">OBSERVATION BREAKDOWN</div>
+<dl><div><dt>Changed</dt><dd id="count-changed">5</dd></div><div><dt>One side</dt><dd id="count-single">2</dd></div><div><dt>Unchanged</dt><dd id="count-same">1</dd></div></dl>
+</div>
+</section>
+<section class="captures" aria-label="Snapshots">
+<article class="capture"><div class="ordinal">01</div><div class="capture-body"><p class="cap-tag">BEFORE</p><h2 id="before-label">Before snapshot</h2><p id="before-meta" class="cap-meta"></p></div><button type="button" class="button file-btn" id="edit-before" aria-label="Edit before snapshot"><span class="edit-label">Edit</span> <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></button></article>
+<button class="button swap" id="swap" type="button" aria-label="Swap before and after" title="Swap before and after"><span aria-hidden="true">⇄</span></button>
+<article class="capture"><div class="ordinal">02</div><div class="capture-body"><p class="cap-tag">AFTER</p><h2 id="after-label">After snapshot</h2><p id="after-meta" class="cap-meta"></p></div><button type="button" class="button file-btn" id="edit-after" aria-label="Edit after snapshot"><span class="edit-label">Edit</span> <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></button></article>
+</section>
+<div class="capture-tools"><span id="source-mode"></span><button type="button" class="quiet" id="sample">Load sample</button><button type="button" class="quiet" id="reset">Clear both</button></div>
+<p class="alert" id="warning" role="status" hidden></p>
+<section class="workspace" aria-label="Allowance diff">
+<aside class="rows">
+<div class="row-heading"><div><div class="eyebrow">REVIEW QUEUE</div><h2>Permissions <span class="total" id="total">0</span></h2></div></div>
+<div class="rows-tools">
+<label for="search" class="sr">Filter by chain, symbol or address</label>
+<div class="search"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="4.8"/><path d="m12 12 4 4"/></svg><input id="search" type="search" spellcheck="false" placeholder="Chain, symbol or address"></div>
+<div class="filters" role="group" aria-label="Filter changes"><button type="button" aria-pressed="true" data-filter="all">All</button><button type="button" aria-pressed="false" data-filter="changes">Changed</button><button type="button" aria-pressed="false" data-filter="single">One side</button><button type="button" aria-pressed="false" data-filter="same">Unchanged</button></div>
+</div>
+<p class="sr" id="row-status" role="status"></p>
+<div id="result-list" class="result-list" aria-label="Permission rows"></div>
+<div class="list-foot"><button id="more" class="button" type="button" hidden>Show more</button><span id="list-foot"></span></div>
+</aside>
+<article id="inspect" class="inspector" aria-label="Selected permission"></article>
+</section>
+<section class="bottom" aria-label="Export and scope">
+<div><strong>Take the comparison with you.</strong><p>Export every row with its exact raw amount, addresses and observations. Review it before sharing.</p></div>
+<button id="export" type="button" class="button export"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M4 12v5h12v-5"/></svg> Export review <svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M6 4h6v6"/></svg></button>
+</section>
+<footer><span>GRANTGLASS / 01</span><span>Manual snapshots only. No wallet, connections or transactions.</span></footer>
+</main>
+</div>
+<dialog id="editor" aria-labelledby="editor-title">
+<div class="modal-head"><div><p class="eyebrow">LOCAL SNAPSHOT</p><h2 id="editor-title">Edit snapshot</h2></div><button id="editor-x" aria-label="Close snapshot editor" type="button" class="button">×</button></div>
+<p>Paste snapshot JSON or choose a local file. Values are observations at the blocks you specify.</p>
+<div class="editor-actions"><label class="button file-label">Open JSON <input class="sr" id="file" type="file" accept=".json,application/json"></label><button id="template" type="button" class="button">Use template</button></div>
+<label for="source" class="source-name">Snapshot JSON</label>
+<textarea id="source" rows="10" spellcheck="false" autocomplete="off"></textarea><p id="edit-error" class="edit-error" role="alert" hidden></p>
+<div class="modal-foot"><button id="editor-remove" class="quiet" type="button">Remove snapshot</button><div><button id="editor-cancel" class="button" type="button">Cancel</button> <button id="editor-save" class="button primary" type="button">Use snapshot</button></div></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+<div class="modal-head"><div><p class="eyebrow">QUICK GUIDE</p><h2 id="guide-title">Compare a permission</h2></div><button id="guide-x" type="button" aria-label="Close help" class="button">×</button></div>
+<ol><li>Start with the fictional sample or edit both captures with your own JSON. The editor has a reusable template.</li><li>Select a row to compare the same chain, token, owner and spender. Search addresses or filter to one-sided observations.</li><li>Check the raw values or export the full JSON review. An unobserved row is not proof of a zero.</li></ol>
+<p>Snapshot values come from your input, not from the chain. A maximum uint256 value is commonly treated as unlimited, but Grantglass does not confirm contract behavior or infer what caused a change.</p>
+</dialog>
+<script>{
+const FORMAT = 'grantglass-snapshot-v1';
+const UINT_MAX = (1n << 256n) - 1n;
+const LIMIT = 1024 * 1024;
+const ROW_LIMIT = 1500;
+const STATES = Object.freeze({
+  'to-max': 'Now max', 'from-max': 'Left max', granted: 'Granted', cleared: 'Cleared',
+  raised: 'Raised', lowered: 'Lowered', 'only-before': 'Before only', 'only-after': 'After only', same: 'Unchanged'
+});
+const order = Object.keys(STATES);
+const ADDRESS = /^0x[0-9a-f]{40}$/i;
+const TEXT = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u;
+const object = x => x && typeof x === 'object' && !Array.isArray(x);
+function integer(value, field, max = UINT_MAX) {
+  if (typeof value !== 'string' || !/^(0|[1-9][0-9]{0,77})$/.test(value) || BigInt(value) > max)
+    throw Error(field + ' must be an unsigned decimal string in range.');
+  return value;
+}
+function address(v, field) {
+  if (typeof v !== 'string' || !ADDRESS.test(v) || v.length !== 42) throw Error(field + ' needs a 20-byte hex address.');
+  return v.toLowerCase();
+}
+function parse(text) {
+  if (typeof text !== 'string' || new TextEncoder().encode(text).byteLength > LIMIT) throw Error('Snapshots are limited to 1 MiB.');
+  let src; try { src = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw Error('This is not valid JSON. Start with the snapshot template.'); }
+  if (!object(src) || src.format !== FORMAT || !object(src.blocks) || !Array.isArray(src.grants))
+    throw Error('Use the Grantglass snapshot template: format, blocks, and a grants array.');
+  if (typeof src.label !== 'string' || !src.label.trim() || src.label.length > 64 || TEXT.test(src.label))
+    throw Error('A snapshot label needs 1–64 ordinary characters.');
+  if (Object.keys(src.blocks).length > 64 || !Object.keys(src.blocks).length) throw Error('Provide block numbers for 1–64 chains.');
+  const blocks = new Map();
+  for (const [chain, block] of Object.entries(src.blocks)) {
+    integer(chain, 'Chain ID');
+    if (chain === '0') throw Error('Chain IDs must be greater than zero.');
+    blocks.set(chain, integer(block, 'Block for chain ' + chain));
+  }
+  if (src.grants.length > ROW_LIMIT) throw Error('Use at most ' + ROW_LIMIT + ' rows per snapshot.');
+  const grants = new Map();
+  for (let i = 0; i < src.grants.length; ++i) {
+    const row = src.grants[i], prefix = 'Row ' + (i + 1) + ': ';
+    if (!object(row)) throw Error(prefix + 'expected an object.');
+    const chainId = integer(row.chainId, prefix + 'chainId');
+    if (!blocks.has(chainId)) throw Error(prefix + 'chain ID must have a block in this snapshot.');
+    const token = address(row.token, prefix + 'token');
+    const owner = address(row.owner, prefix + 'owner');
+    const spender = address(row.spender, prefix + 'spender');
+    const raw = integer(row.raw, prefix + 'raw allowance');
+    const { decimals, symbol } = row;
+    if (decimals !== undefined && (!Number.isInteger(decimals) || decimals < 0 || decimals > 255))
+      throw Error(prefix + 'decimals must be an integer from 0 to 255.');
+    if (symbol !== undefined && (typeof symbol !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,13}$/.test(symbol)))
+      throw Error(prefix + 'symbol must be 1–14 letters, digits, dots, hyphens or underscores.');
+    const key = [chainId, token, owner, spender].join(':');
+    if (grants.has(key)) throw Error(prefix + 'duplicate chain/token/owner/spender. Keep one observation per key.');
+    grants.set(key, {chainId, token, owner, spender, raw, ...(decimals !== undefined && {decimals}), ...(symbol !== undefined && {symbol})});
+  }
+  return {label: src.label.trim(), blocks, grants};
+}
+function state(before, after) {
+  if (!before) return 'only-after';
+  if (!after) return 'only-before';
+  const b = BigInt(before.raw), a = BigInt(after.raw);
+  if (b === a) return 'same';
+  if (a === UINT_MAX) return 'to-max';
+  if (a === 0n) return 'cleared';
+  if (b === UINT_MAX) return 'from-max';
+  if (b === 0n) return 'granted';
+  return a > b ? 'raised' : 'lowered';
+}
+function compare(before, after) {
+  const warnings = [], reversed = [];
+  for (const [chain, b] of before.blocks) {
+    if (!after.blocks.has(chain)) continue;
+    const a = after.blocks.get(chain);
+    if (BigInt(b) > BigInt(a)) reversed.push(chain);
+  }
+  if (reversed.length) return {rows: [], warnings, reversed};
+  const rows = [...new Set([...before.grants.keys(), ...after.grants.keys()])].map(key => {
+    const b = before.grants.get(key) ?? null, a = after.grants.get(key) ?? null, id = a ?? b;
+    const conflictingDecimals = !!(b && a && b.decimals !== undefined && a.decimals !== undefined && b.decimals !== a.decimals);
+    const conflictingSymbol = !!(b?.symbol && a?.symbol && b.symbol !== a.symbol);
+    const beforeBlock = before.blocks.get(id.chainId) ?? null, afterBlock = after.blocks.get(id.chainId) ?? null;
+    const sameBlockMismatch = !!(b && a && b.raw !== a.raw && beforeBlock === afterBlock);
+    return { key, chainId:id.chainId, token:id.token, owner:id.owner, spender:id.spender,
+      label: conflictingSymbol ? '' : (a?.symbol || b?.symbol || ''), beforeBlock, afterBlock, before:b, after:a,
+      conflictingDecimals, conflictingSymbol, sameBlockMismatch, state:state(b,a)};
+  });
+  rows.sort((x,y)=>order.indexOf(x.state)-order.indexOf(y.state) || x.key.localeCompare(y.key, 'en'));
+  if (rows.some(x=>x.sameBlockMismatch)) warnings.push('Some matching rows disagree at the same block height. Check the source and block hash before relying on the report.');
+  if (rows.some(x=>x.conflictingDecimals || x.conflictingSymbol)) warnings.push('Token metadata differs on some rows. Compare raw values and contract addresses.');
+  return {rows, warnings, reversed};
+}
+function amount(row, conflict = false) {
+  if (!row) return {text:'Not observed', className:'missing'};
+  if (BigInt(row.raw) === UINT_MAX) return {text:'Max uint256', className:'max'};
+  if (row.raw === '0') return {text:'0', className:'zero'};
+  if (conflict || row.decimals === undefined) return {text:row.raw + ' raw', className:'finite'};
+  const n = row.decimals;
+  if (n === 0) return {text:row.raw,className:'finite'};
+  const p = row.raw.padStart(n+1,'0'), f = p.slice(-n).replace(/0+$/, '');
+  return {text:p.slice(0,-n)+(f ? '.'+f : ''),className:'finite'};
+}
+function category(row) { return row.state.startsWith('only-') ? 'single' : row.state === 'same' ? 'same' : 'changes'; }
+function report(before, after, {rows, warnings, reversed}) {
+  if (reversed.length) throw Error('Swap the reversed snapshots before exporting.');
+  return {format:'grantglass-report-v1', before:{label:before.label,blocks:Object.fromEntries(before.blocks)},
+    after:{label:after.label,blocks:Object.fromEntries(after.blocks)}, warnings,
+    rows: rows.map(({key, ...row})=>row)};
+}
+const core = { FORMAT, UINT_MAX, STATES, LIMIT, ROW_LIMIT, parse, compare, amount, category, report };
+
+const syntheticAddress = (hex, fill) => '0x' + (hex+fill.repeat(40)).slice(0,40);
+const fixture = (side) => {
+  const owner = syntheticAddress('7a54','a'), token = syntheticAddress('a0b8','c');
+  const blocks = side === 'before' ? {'1':'21940000','10':'132310000'} : {'1':'21940488','10':'132310206'};
+  const row = (id, raw, chainId = '1', symbol = 'TEST', decimals = 6) =>
+    ({chainId, token, owner, spender:syntheticAddress(id,'d'), raw, symbol, decimals});
+  return {format:core.FORMAT, label:side === 'before' ? 'Monday snapshot' : 'Friday snapshot', blocks,
+    grants:side === 'before' ? [
+      row('e81b','50000000'), row('c407','125000000'), row('94cf','0'), row('68ac','99000000'),
+      row('e81b','7500000','10'), row('55a9','34000000'), row('bc33','125000000')
+    ] : [
+      row('e81b',String(core.UINT_MAX)), row('c407','0'), row('94cf','25000000'),
+      row('e81b','7500000','10'), row('3329','64000000'), row('55a9','50000000'), row('bc33','7000000')
+    ]};
+};
+
+'use strict';
+const $ = id => document.getElementById(id);
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+const short = v => v.slice(0,6)+'…'+v.slice(-4);
+const chainLabels = {'1':'Ethereum','10':'OP Mainnet','137':'Polygon PoS','8453':'Base','42161':'Arbitrum One','11155111':'Sepolia'};
+const chainName = v => Object.hasOwn(chainLabels,v) ? chainLabels[v]+' · '+v : 'Chain '+v;
+const captures = {before:null, after:null};
+const explanations = {
+  'to-max':'Both captures contain this permission. The later value is exactly 2²⁵⁶ − 1.',
+  'from-max':'The later observation is finite; the earlier value was max uint256.',
+  granted:'The earlier allowance was explicitly zero. The later observation is positive.',
+  cleared:'The earlier allowance was positive. The later capture explicitly reports zero.',
+  raised:'Both captures contain this permission. The raw allowance increased.',
+  lowered:'Both captures contain this permission. The raw allowance decreased.',
+  'only-before':'The later capture has no matching row. This is not evidence that the allowance is zero.',
+  'only-after':'The earlier capture has no matching row. This is not evidence of a new grant.',
+  same:'The raw allowance is identical in both captures.'
+};
+const MAX_VISIBLE = 28;
+let comparison = {rows:[],warnings:[],reversed:[]}, active = null, filter = 'all', limit = MAX_VISIBLE;
+let editorSide, fileEpoch = 0, sampleLoaded = false;
+const read = (text) => ({text, parsed:core.parse(text)});
+const json = data => JSON.stringify(data,null,2);
+const svg = (tag, attrs, parent) => {
+  const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+  if (parent) parent.append(node);
+  return node;
+};
+function buildPlot(row) {
+  const plot = el('div','plot');
+  const art = svg('svg',{viewBox:'0 0 410 200',preserveAspectRatio:'xMidYMid meet','aria-hidden':'true'},plot);
+  const b = core.amount(row.before,row.conflictingDecimals), a = core.amount(row.after,row.conflictingDecimals);
+  const nodeY = s => ({missing:126,zero:114,finite:100,max:72}[s.className]);
+  const c1 = 81, c2 = 329, y1=nodeY(b),y2=nodeY(a);
+  for (const [x, y, s, isLeft] of [[c1,y1,b,true],[c2,y2,a,false]]) {
+    svg('path',{d:isLeft ? 'M 20 '+y+' L '+(x-14)+' '+y : 'M '+(x+14)+' '+y+' L 390 '+y,class:'plot-axis dim'},art);
+    if (s.className === 'max') svg('circle',{cx:x,cy:y,r:20,class:'plot-axis dim'},art);
+  }
+  svg('path',{d:'M '+c1+' '+y1+' C 160 '+y1+', 155 99, 205 99 S 257 '+y2+', '+c2+' '+y2,class:'plot-axis '+((!row.before || !row.after) ? 'dim' : '')},art);
+  for(const [x,y,s] of [[c1,y1,b],[c2,y2,a]]) svg('circle',{cx:x,cy:y,r:10,class:'plot-node '+s.className},art);
+  svg('rect',{x:199,y:93,width:12,height:12,rx:2,transform:'rotate(45 205 99)',class:'plot-node'},art);
+  const top=el('div','diagram-col'), bottom=el('div','diagram-col plot-values');
+  for(const [side,s,val,block] of [
+    ['BEFORE',row.before,b,row.beforeBlock],['AFTER',row.after,a,row.afterBlock]
+  ]) {
+    const sideNode=el('div','plot-side',side);
+    sideNode.append(el('span','',block ? 'Block '+block : 'Chain not in snapshot'));
+    top.append(sideNode);
+    const cell=el('div'), text=el('strong',val.className,val.text);
+    text.title=val.text;
+    cell.append(text);
+    if (!s) cell.dataset.observed='false';
+    bottom.append(cell);
+  }
+  plot.append(top,bottom);return plot;
+}
+function buildInspector(row) {
+  const inspect=$('inspect');
+  if (!row) {
+    const box=el('div','inspector-empty'), state=comparison.reversed.length ? 'Swapped order' : !captures.before || !captures.after ? 'Add a snapshot' : 'Nothing to inspect';
+    box.append(el('div','eyebrow','PERMISSION DIFF'), el('h2','',state),
+      el('p','',comparison.reversed.length ? 'The before block is newer for at least one chain. Swap captures if the labels are reversed, or provide snapshots in consistent order.' : !captures.before || !captures.after ? 'Add a before and after snapshot, or load the fictional sample.' : 'Choose a different filter or import a snapshot containing permissions.'));
+    inspect.replaceChildren(box);return;
+  }
+  const header=el('div','inspect-top'), summary=el('div');
+  summary.append(el('div','eyebrow','SELECTED PERMISSION'),el('h2','',(row.label || 'Token '+short(row.token))+' allowance'),el('p','',chainName(row.chainId)));
+  header.append(summary,el('span','badge '+row.state,core.STATES[row.state]));
+  const addresses=el('dl','address-book');
+  for(const [name,value] of [['Token contract',row.token],['Owner',row.owner],['Spender',row.spender]]) {
+    const pair=el('div');pair.append(el('dt','',name),el('dd','',value));addresses.append(pair);
+  }
+  const details=el('details','detail-raw');details.append(el('summary','','Raw values and verification notes'),
+    el('p','','Before: '+(row.before?.raw ?? 'not observed')),el('p','','After: '+(row.after?.raw ?? 'not observed')));
+  if (row.sameBlockMismatch) details.append(el('p','','These values disagree at the same reported block height.'));
+  if (row.conflictingDecimals) details.append(el('p','','Decimals disagree; both sides use raw units.'));
+  if (row.conflictingSymbol) details.append(el('p','','Symbols disagree; identify the token by its address.'));
+  if ([row.before,row.after].some(s=>s && BigInt(s.raw)===core.UINT_MAX))
+    details.append(el('p','','Max uint256 is often treated as unlimited. Actual allowance behavior depends on the contract.'));
+  inspect.replaceChildren(header,buildPlot(row),el('p','readout',explanations[row.state]),addresses,details);
+}
+function renderResults({keepScroll=false}={}) {
+  const q=$('search').value.trim().toLowerCase();
+  const visible=comparison.rows.filter(row => (filter==='all' || filter===core.category(row)) &&
+    (!q || [row.chainId,chainName(row.chainId),row.label,row.token,row.owner,row.spender].some(x=>x.toLowerCase().includes(q))));
+  if (!visible.slice(0,limit).some(x=>x.key===active)) active=visible[0]?.key ?? null;
+  $('total').textContent=String(comparison.rows.length);
+  $('row-status').textContent=visible.length+' matching permission '+(visible.length===1 ? 'row' : 'rows');
+  const list=$('result-list'), last=list.scrollTop;
+  const frag=document.createDocumentFragment();
+  if (!visible.length) frag.append(el('p','empty-row',comparison.rows.length ? 'No rows match these filters.' : 'No comparable entries.'));
+  for (const row of visible.slice(0,limit)) {
+    const btn=el('button','result');btn.type='button';btn.dataset.key=row.key;btn.setAttribute('aria-pressed',row.key===active?'true':'false');
+    const tag=el('span'); tagged(tag,row);
+    btn.append(tag,el('span','badge '+row.state,core.STATES[row.state]));
+    btn.addEventListener('click',()=>{
+      active=row.key;
+      for(const node of list.querySelectorAll('button'))node.setAttribute('aria-pressed',node.dataset.key===active?'true':'false');
+      buildInspector(row);
+      if(matchMedia('(max-width:760px)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches && document.activeElement!==btn) $('inspect').scrollIntoView({block:'nearest'});
+    });
+    frag.append(btn);
+  }
+  list.replaceChildren(frag);
+  list.scrollTop=keepScroll?last:0;
+  $('more').hidden=visible.length<=limit;
+  $('list-foot').textContent=visible.length ? 'Showing '+Math.min(limit,visible.length)+' of '+visible.length : '';
+  buildInspector(visible.find(row=>row.key===active));
+}
+function tagged(tag,row) {
+  tag.append(el('strong','',(row.label || 'Token')+' · '+short(row.spender)),el('small','',chainName(row.chainId)));
+}
+function refresh() {
+  for(const side of ['before','after']) {
+    const parsed=captures[side]?.parsed;
+    $(side+'-label').textContent=parsed?.label ?? 'Not loaded';
+    $(side+'-meta').textContent=parsed ? parsed.grants.size+' rows · '+parsed.blocks.size+' '+(parsed.blocks.size===1?'chain':'chains') : 'Choose or paste a JSON file';
+    $('edit-'+side).querySelector('.edit-label').textContent=parsed ? 'Edit' : 'Load';
+    $("edit-"+side).setAttribute("aria-label",(parsed?"Edit ":"Load ")+side+" snapshot");
+  }
+  $('source-mode').textContent=sampleLoaded ? 'Fictional sample · safe to explore' : 'Local inputs · nothing is uploaded';
+  comparison=captures.before && captures.after ? core.compare(captures.before.parsed,captures.after.parsed) : {rows:[],warnings:[],reversed:[]};
+  $('export').disabled=!captures.before || !captures.after || !!comparison.reversed.length;
+  $('reset').disabled=!captures.before && !captures.after;
+  $('swap').disabled=!captures.before && !captures.after;
+  const counts={changes:0,single:0,same:0};
+  for(const row of comparison.rows)counts[core.category(row)]++;
+  for(const [field,count] of Object.entries({'count-changed':counts.changes,'count-single':counts.single,'count-same':counts.same})) $(field).textContent=String(count);
+  const warning=comparison.reversed.length ? 'Before is newer for '+comparison.reversed.map(chainName).join(', ')+'. Review the capture order.' : comparison.warnings.join(' ');
+  $('warning').textContent=warning;$('warning').hidden=!warning;
+  renderResults();
+}
+function cursorReset() {
+  active=null;filter='all';limit=MAX_VISIBLE;$('search').value='';
+  for(const b of document.querySelectorAll('[data-filter]')) b.setAttribute('aria-pressed',String(b.dataset.filter==='all'));
+}
+function loadSample() {
+  captures.before=read(json(fixture('before')));captures.after=read(json(fixture('after')));
+  sampleLoaded=true;cursorReset();refresh();
+}
+function closeEditor() { fileEpoch++;$('editor').close(); }
+function openEditor(side) {
+  editorSide=side;fileEpoch++;
+  $('editor-title').textContent=side==='before'?'Before snapshot':'After snapshot';
+  $('source').value=captures[side]?.text ?? ''; $('file').value='';
+  $('editor-remove').hidden=!captures[side];$('edit-error').hidden=true;
+  $('editor').showModal();$('source').focus();
+}
+function error(message){$('edit-error').textContent=message;$('edit-error').hidden=false;}
+for(const side of ['before','after']) $('edit-'+side).addEventListener('click',()=>openEditor(side));
+for(const id of ['editor-x','editor-cancel']) $(id).addEventListener('click',closeEditor);
+$('editor').addEventListener('close',()=>{ fileEpoch++; $('edit-'+editorSide)?.focus(); });
+$('editor-save').addEventListener('click',()=>{
+  try { captures[editorSide]=read($('source').value); } catch(e) { error(e.message); return; }
+  sampleLoaded=false;cursorReset();refresh();closeEditor();
+});
+$('editor-remove').addEventListener('click',()=>{captures[editorSide]=null;sampleLoaded=false;cursorReset();refresh();closeEditor();});
+$('template').addEventListener('click',()=>{
+  const preview=fixture(editorSide);
+  preview.label=editorSide==='before'?'Before capture':'After capture';
+  preview.grants=[preview.grants[0]];preview.blocks={'1':preview.blocks['1']};
+  $('source').value=json(preview);$('source').focus();$('edit-error').hidden=true;fileEpoch++;
+});
+$('source').addEventListener('input',()=>{fileEpoch++;$('edit-error').hidden=true;});
+$('file').addEventListener('change',async ()=>{
+  const file=$('file').files[0];$('file').value='';if(!file)return;const epoch=++fileEpoch;
+  try{
+    if(file.size>core.LIMIT) throw Error('Snapshots are limited to 1 MiB.');
+    const data=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+    if(epoch!==fileEpoch || !$('editor').open)return;
+    $('source').value=data;$('source').focus();$('edit-error').hidden=true;
+  }catch(e){if(epoch===fileEpoch && $('editor').open)error(e instanceof TypeError?'Choose a valid UTF-8 JSON file.':e.message);}
+});
+$('swap').addEventListener('click',()=>{ [captures.before,captures.after]=[captures.after,captures.before];cursorReset();refresh();});
+$('sample').addEventListener('click',loadSample);
+$('reset').addEventListener('click',()=>{ captures.before=captures.after=null;sampleLoaded=false;cursorReset();refresh();$('edit-before').focus(); });
+$('help').addEventListener('click',()=>{$('guide').showModal();$('guide-x').focus();});
+$('guide-x').addEventListener('click',()=> $('guide').close());
+$('guide').addEventListener('close',()=> $('help').focus());
+$('search').addEventListener('input',()=>{limit=MAX_VISIBLE;renderResults();});
+for(const b of document.querySelectorAll('[data-filter]')) b.addEventListener('click',()=>{
+  filter=b.dataset.filter;limit=MAX_VISIBLE;
+  for(const other of document.querySelectorAll('[data-filter]')) other.setAttribute('aria-pressed',String(other===b));
+  renderResults();
+});
+$('more').addEventListener('click',()=>{
+  const prev=limit;limit+=MAX_VISIBLE;renderResults({keepScroll:true});$('result-list').children[prev]?.focus();
+});
+$('export').addEventListener('click',()=>{
+  const payload=core.report(captures.before.parsed,captures.after.parsed,comparison);
+  const url=URL.createObjectURL(new Blob([json(payload)+'\n'],{type:'application/json'}));
+  const link=el('a');link.href=url;link.download='grantglass-review.json';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+loadSample();
+
+}</script>
+</body></html>
